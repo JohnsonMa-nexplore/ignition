@@ -2,7 +2,7 @@
   "name": "ignition",
   "displayName": "Ignition",
   "description": "Light up your dev stack: one-click buttons that run commands in split terminals.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "johnsonma",
   "license": "MIT",
   "repository": {
@@ -10,7 +10,7 @@
     "url": "https://github.com/JohnsonMa-nexplore/ignition.git"
   },
   "engines": {
-    "vscode": "^1.80.0"
+    "vscode": "^1.82.0"
   },
   "main": "./extension.js",
   "activationEvents": [

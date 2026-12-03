@@ -5,6 +5,7 @@ const crypto = require('crypto')
 
 const CTRL_C = '\x03'
 const ID_ENV = 'IGNITION_ID'
+const REPO = 'JohnsonMa-nexplore/ignition'
 
 /** command id -> { terminal, running } */
 const sessions = new Map()
@@ -309,6 +310,51 @@ function withDef(fn) {
   }
 }
 
+// "1.10.0" is newer than "1.9.2".
+function isNewer(latest, current) {
+  const a = latest.split('.').map(Number)
+  const b = current.split('.').map(Number)
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0)
+  }
+  return false
+}
+
+// Offers the latest GitHub release when it is newer; one click installs it and reloads.
+async function checkForUpdate(context) {
+  let release
+  try {
+    const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    if (!response.ok) return
+    release = await response.json()
+  } catch {
+    return // offline or rate limited; try again next start
+  }
+  const latest = release.tag_name.replace(/^v/, '')
+  const current = context.extension.packageJSON.version
+  const asset = release.assets.find(item => item.name.endsWith('.vsix'))
+  if (!asset || !isNewer(latest, current)) return
+
+  const answer = await vscode.window.showInformationMessage(`Ignition ${latest} is available (you have ${current}).`, 'Update')
+  if (answer !== 'Update') return
+  try {
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: `Updating Ignition to ${latest}…` },
+      async () => {
+        const download = await fetch(asset.browser_download_url)
+        if (!download.ok) throw new Error(`Download failed (${download.status})`)
+        const file = path.join(context.globalStorageUri.fsPath, asset.name)
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        fs.writeFileSync(file, Buffer.from(await download.arrayBuffer()))
+        await vscode.commands.executeCommand('workbench.extensions.installExtension', vscode.Uri.file(file))
+      },
+    )
+  } catch (error) {
+    return vscode.window.showErrorMessage(`Ignition update failed: ${error.message}`)
+  }
+  await vscode.commands.executeCommand('workbench.action.reloadWindow')
+}
+
 function activate(context) {
   extensionUri = context.extensionUri
   // Per workspace; global storage only when no folder is open.
@@ -377,6 +423,7 @@ function activate(context) {
   }
 
   adoptTerminals()
+  checkForUpdate(context)
 }
 
 function deactivate() {}

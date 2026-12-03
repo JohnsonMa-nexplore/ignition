@@ -2,7 +2,7 @@
   "name": "ignition",
   "displayName": "Ignition",
   "description": "Light up your dev stack: one-click buttons that run commands in split terminals.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "johnsonma",
   "license": "MIT",
   "repository": {

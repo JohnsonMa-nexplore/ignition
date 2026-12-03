@@ -14,4 +14,4 @@ Config is per workspace: `commands.json` in VS Code's workspace storage for that
 
 Install: download the `.vsix` from [Releases](https://github.com/JohnsonMa-nexplore/ignition/releases), then `code --install-extension ignition-<version>.vsix`.
 
-Updates: on startup Ignition checks for a newer release. Click **Update** on the popup to install it and reload the window.
+Updates: on startup Ignition checks for a newer release. Click **Update** on the popup to install it, then **Restart Extensions** to load it.

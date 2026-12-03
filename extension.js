@@ -320,7 +320,7 @@ function isNewer(latest, current) {
   return false
 }
 
-// Offers the latest GitHub release when it is newer; one click installs it and reloads.
+// Offers the latest GitHub release when it is newer; one click installs it.
 async function checkForUpdate(context) {
   let release
   try {
@@ -352,7 +352,9 @@ async function checkForUpdate(context) {
   } catch (error) {
     return vscode.window.showErrorMessage(`Ignition update failed: ${error.message}`)
   }
-  await vscode.commands.executeCommand('workbench.action.reloadWindow')
+  // Restarting only the extension host keeps editors and terminals open.
+  const restart = await vscode.window.showInformationMessage(`Ignition ${latest} installed.`, 'Restart Extensions')
+  if (restart) await vscode.commands.executeCommand('workbench.action.restartExtensionHost')
 }
 
 function activate(context) {

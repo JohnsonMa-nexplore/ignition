@@ -12,4 +12,8 @@ Sidebar buttons that run shell commands in a VS Code terminal.
 
 Config is per workspace: `commands.json` in VS Code's workspace storage for that folder (global storage when no folder is open). The `{}` button in the panel title opens it; hand edits are picked up.
 
-Install: `npx @vscode/vsce package --allow-missing-repository --skip-license && code --install-extension ignition-0.0.1.vsix --force`
+Install: download the `.vsix` from [Releases](https://github.com/JohnsonMa-nexplore/ignition/releases), then `code --install-extension ignition-<version>.vsix`.
+
+Build locally: `npx @vscode/vsce package && code --install-extension ignition-0.0.1.vsix --force`
+
+Release: push a `v*` tag (e.g. `git tag v0.0.2 && git push --tags`). The Release action packages the `.vsix` with that version and attaches it to a GitHub release.

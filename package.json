@@ -4,7 +4,11 @@
   "description": "Light up your dev stack: one-click buttons that run commands in split terminals.",
   "version": "0.0.1",
   "publisher": "johnsonma",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JohnsonMa-nexplore/ignition.git"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },

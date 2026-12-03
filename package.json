@@ -1,0 +1,224 @@
+{
+  "name": "ignition",
+  "displayName": "Ignition",
+  "description": "Light up your dev stack: one-click buttons that run commands in split terminals.",
+  "version": "0.0.1",
+  "publisher": "johnsonma",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ignition",
+          "title": "Ignition",
+          "icon": "media/flame.svg"
+        }
+      ]
+    },
+    "views": {
+      "ignition": [
+        {
+          "id": "ignition.list",
+          "name": "Commands"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "ignition.list",
+        "contents": "No commands yet.\n[Add Command](command:ignition.add)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ignition.run",
+        "title": "Run",
+        "icon": "$(play)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.stop",
+        "title": "Stop",
+        "icon": "$(debug-stop)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.restart",
+        "title": "Restart",
+        "icon": "$(debug-restart)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.show",
+        "title": "Show Terminal",
+        "icon": "$(terminal)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.pick",
+        "title": "Run\u2026",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.add",
+        "title": "Add Command",
+        "icon": "$(add)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.edit",
+        "title": "Edit",
+        "icon": "$(edit)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.delete",
+        "title": "Delete",
+        "icon": "$(trash)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.openFile",
+        "title": "Open Config File",
+        "icon": "$(json)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.runAll",
+        "title": "Start All",
+        "icon": "$(run-all)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.runGroup",
+        "title": "Start Group",
+        "icon": "$(run-all)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.stopAll",
+        "title": "Stop All",
+        "icon": "$(debug-stop)",
+        "category": "Ignition"
+      },
+      {
+        "command": "ignition.stopGroup",
+        "title": "Stop Group",
+        "icon": "$(debug-stop)",
+        "category": "Ignition"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "ignition.runAll",
+          "when": "view == ignition.list",
+          "group": "navigation@0"
+        },
+        {
+          "command": "ignition.stopAll",
+          "when": "view == ignition.list",
+          "group": "navigation@0"
+        },
+        {
+          "command": "ignition.add",
+          "when": "view == ignition.list",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ignition.openFile",
+          "when": "view == ignition.list",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "ignition.runGroup",
+          "when": "view == ignition.list && viewItem == group",
+          "group": "inline@1"
+        },
+        {
+          "command": "ignition.stopGroup",
+          "when": "view == ignition.list && viewItem == group",
+          "group": "inline@2"
+        },
+        {
+          "command": "ignition.run",
+          "when": "view == ignition.list && viewItem == idle",
+          "group": "inline@1"
+        },
+        {
+          "command": "ignition.restart",
+          "when": "view == ignition.list && viewItem == running",
+          "group": "inline@1"
+        },
+        {
+          "command": "ignition.stop",
+          "when": "view == ignition.list && viewItem == running",
+          "group": "inline@2"
+        },
+        {
+          "command": "ignition.show",
+          "when": "view == ignition.list && viewItem != group",
+          "group": "inline@3"
+        },
+        {
+          "command": "ignition.edit",
+          "when": "view == ignition.list && viewItem != group",
+          "group": "inline@4"
+        },
+        {
+          "command": "ignition.edit",
+          "when": "view == ignition.list && viewItem != group",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "ignition.delete",
+          "when": "view == ignition.list && viewItem != group",
+          "group": "1_edit@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ignition.run",
+          "when": "false"
+        },
+        {
+          "command": "ignition.stop",
+          "when": "false"
+        },
+        {
+          "command": "ignition.restart",
+          "when": "false"
+        },
+        {
+          "command": "ignition.show",
+          "when": "false"
+        },
+        {
+          "command": "ignition.edit",
+          "when": "false"
+        },
+        {
+          "command": "ignition.delete",
+          "when": "false"
+        },
+        {
+          "command": "ignition.runGroup",
+          "when": "false"
+        },
+        {
+          "command": "ignition.stopGroup",
+          "when": "false"
+        }
+      ]
+    }
+  }
+}

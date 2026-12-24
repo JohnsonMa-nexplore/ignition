@@ -155,6 +155,10 @@ function runAll(defs) {
   defs.filter(def => !isRunning(def.id)).forEach(run)
 }
 
+function stopAll(defs) {
+  return Promise.all(defs.filter(def => isRunning(def.id)).map(stop))
+}
+
 function getTerminal(def) {
   const session = sessions.get(def.id)
   if (isOpen(session?.terminal)) return session.terminal
@@ -310,6 +314,46 @@ function withDef(fn) {
   }
 }
 
+const uriActions = new Map([
+  ['start', runAll],
+  ['stop', stopAll],
+  ['restart', defs => Promise.all(defs.map(restart))],
+])
+
+// vscode://johnsonma.ignition/<action>?<target>[&folder=<path>]
+// Any web page can open these links: they may only pick saved commands, never supply shell text.
+function handleUri(uri) {
+  // Notifications render [text](command:...) as a clickable link, so break that up in text from the URL.
+  const fail = message => vscode.window.showErrorMessage(`Ignition: ${message}`.replaceAll('](', '] ('))
+
+  const name = uri.path.slice(1)
+  const action = uriActions.get(name)
+  if (!action) return fail(`unknown action "${name}". Use start, stop or restart.`)
+
+  // VS Code has already decoded the query. Split only before known names, so values may contain "&", "+" or "%".
+  const params = uri.query.split(/&(?=(?:group|label|all|folder)=)/).map(part => {
+    const [key, ...value] = part.split('=')
+    return [key, value.join('=')]
+  })
+  const targets = params.filter(([key]) => key !== 'folder')
+  const [key, value] = targets[0] || []
+  if (targets.length !== 1 || !value || !['group', 'label', 'all'].includes(key) || (key === 'all' && value !== 'true')) {
+    return fail('the link needs exactly one of group=<name>, label=<label> or all=true.')
+  }
+
+  // VS Code delivers the link to one window, which may have another folder open.
+  for (const [, folder] of params.filter(([key]) => key === 'folder')) {
+    const { fsPath } = vscode.Uri.file(path.resolve(folder))
+    if (!vscode.workspace.workspaceFolders?.some(item => item.uri.fsPath === fsPath)) {
+      return fail(`folder "${folder}" is not open in this window. Nothing was run.`)
+    }
+  }
+
+  const defs = key === 'group' ? getGroupCommands(value) : getCommands().filter(def => key === 'all' || def.label === value)
+  if (!defs.length) return fail(key === 'all' ? 'no saved commands in this window.' : `no ${key} named "${value}" in this window.`)
+  return action(defs)
+}
+
 // "1.10.0" is newer than "1.9.2".
 function isNewer(latest, current) {
   const a = latest.split('.').map(Number)
@@ -375,6 +419,7 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.window.registerTreeDataProvider('ignition.list', treeProvider),
+    vscode.window.registerUriHandler({ handleUri }),
     vscode.commands.registerCommand('ignition.run', withDef(run)),
     vscode.commands.registerCommand('ignition.stop', withDef(stop)),
     vscode.commands.registerCommand('ignition.restart', withDef(restart)),
@@ -391,10 +436,8 @@ function activate(context) {
       if (picked) return isRunning(picked.def.id) ? stop(picked.def) : run(picked.def)
     }),
     vscode.commands.registerCommand('ignition.runAll', () => runAll(getCommands())),
-    vscode.commands.registerCommand('ignition.stopAll', () => Promise.all(getCommands().filter(def => isRunning(def.id)).map(stop))),
-    vscode.commands.registerCommand('ignition.stopGroup', node =>
-      node?.group && Promise.all(getGroupCommands(node.group).filter(def => isRunning(def.id)).map(stop)),
-    ),
+    vscode.commands.registerCommand('ignition.stopAll', () => stopAll(getCommands())),
+    vscode.commands.registerCommand('ignition.stopGroup', node => node?.group && stopAll(getGroupCommands(node.group))),
     vscode.commands.registerCommand('ignition.runGroup', node => node?.group && runAll(getGroupCommands(node.group))),
     vscode.commands.registerCommand('ignition.add', addCommand),
     vscode.commands.registerCommand('ignition.edit', withDef(editCommand)),
